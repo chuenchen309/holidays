@@ -898,6 +898,22 @@ class TestPopNamed(unittest.TestCase):
         # 0 holiday names.
         self.assertNotIn(dt, self.hb)
 
+    def test_partial_multiple_names_same_date(self):
+        # A single date carrying multiple names that all match a partial
+        # lookup must be removed once, not raise KeyError.
+        hb = HolidayBase()
+        dt = date(2022, 2, 22)
+        hb[dt] = "Alpha Match"
+        hb[dt] = "Beta Match"
+        self.assertEqual(hb.pop_named("Match", lookup="contains"), [dt])
+        self.assertNotIn(dt, hb)
+
+        # A non-matching name on the same date is preserved.
+        hb[dt] = "Alpha Match"
+        hb[dt] = "Gamma Keep"
+        self.assertEqual(hb.pop_named("Match", lookup="contains"), [dt])
+        self.assertEqual(hb[dt], "Gamma Keep")
+
     def test_partial(self):
         self.assertIn("2014-01-01", self.hb)
         for dt in self.hb.pop_named("N"):
